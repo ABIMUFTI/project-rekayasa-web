@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\AdminProjectController;
 use App\Http\Controllers\Auth\AdminAuthController;
+use App\Http\Controllers\api\UserController;
 use App\Http\Controllers\MahasiswaController;
 use App\Http\Controllers\ProjectController;
 use Illuminate\Support\Facades\Route;
@@ -15,25 +16,24 @@ Route::get('/about', function () {
 })->name('about');
 
 Route::get('/profile', [MahasiswaController::class, 'index']);
-Route::get('/project', [ProjectController::class, 'index']) ->name('project.index');
+Route::get('/project', [ProjectController::class, 'index'])->name('project.index');
 Route::get('/project/{id}', [ProjectController::class, 'show'])->name('project.show');
-Route::get('/admin/login', [AdminAuthController::class, 'showLoginForm']) ->name('login');
-Route::post('/admin/login', [AdminAuthController::class, 'login']) ->name('admin.login');
-Route::post('/admin/logout', [AdminAuthController::class, 'logout']) ->name('admin.logout');
+
+Route::get('/admin/login', [AdminAuthController::class, 'showLoginForm'])->name('login');
+Route::post('/admin/login', [AdminAuthController::class, 'login'])->name('admin.login');
+Route::post('/admin/logout', [AdminAuthController::class, 'logout'])->name('admin.logout');
 
 Route::prefix('admin')->middleware('auth')->group(function () {
-   Route::get('/', function () {
+    Route::get('/', function () {
         return view('admin.home');
     })->name('admin.dashboard');
 
-
-    Route::get('/projects/pdf', [AdminProjectController::class, 'cetakPDF'])
-        ->name('projects.pdf');
+Route::get('/projects/pdf', [AdminProjectController::class, 'cetakPdf'])->name('projects.pdf');
+Route::get('/users', [UserController::class, 'index'])->name('admin.users');
+Route::get('/list-users', [UserController::class, 'listUsers'])->name('list-users');
 
     Route::resource('projects', AdminProjectController::class);
-
-    Route::get('/logout', function () {
-        return redirect()->route('home');
-    })->name('logout');
-
+Route::get('/logout', function () {
+    return redirect()->route('home');
+})->name('logout');
 });

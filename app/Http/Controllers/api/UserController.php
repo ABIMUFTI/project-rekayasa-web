@@ -13,19 +13,16 @@ class UserController extends Controller
      */
     public function index()
     {
-        $users = User::select(
-            'id',
-            'name',
-            'email',
-            'phone',
-            'address',
-            'role'
-        )->get();
+        return view('admin.users');
+    }
 
+    public function getData()
+    {
+        $users = User::all();
         return response()->json([
             'success' => true,
-            'message' => 'Data user berhasil diambil',
-            'data' => $users
+            'message' => 'Data User berhasil diambil',
+            'data'    => $users
         ], 200);
     }
 
@@ -34,25 +31,25 @@ class UserController extends Controller
      */
     public function store(Request $request)
     {
-        $validatedData = $request->validate([
-            'name' => 'required|string|max:255',
-            'email' => 'required|string|email|max:255|unique:users,email',
-            'password' => 'required|string|confirmed',
-            'phone' => 'nullable|string',
-            'address' => 'nullable|string',
-            'role' => 'nullable|string',
+        $validate = $request->validate([
+            'name'     => 'required|string|max:255',
+            'email'    => 'required|string|email|max:255|unique:users',
+            'password' => 'required|string|min:8',
+            'phone'    => 'nullable|string',
+            'address'  => 'nullable|string',
+            'role'     => 'nullable|string',
         ]);
 
-        $validatedData['password'] = bcrypt($validatedData['password']);
+        if (isset($validate['password'])) {
+            $validate['password'] = bcrypt($validate['password']);
+        }
 
-        $user = User::create($validatedData);
-
-        $user->makeHidden(['password', 'remember_token']);
+        $user = User::create($validate);
 
         return response()->json([
             'success' => true,
             'message' => 'User berhasil dibuat',
-            'data' => $user
+            'data'    => $user
         ], 201);
     }
 
@@ -63,20 +60,16 @@ class UserController extends Controller
     {
         try {
             $user = User::findOrFail($id);
-
-            $user->makeHidden(['password', 'remember_token']);
-
             return response()->json([
                 'success' => true,
-                'message' => 'Data user berhasil diambil',
-                'data' => $user
+                'message' => 'Detail Data User',
+                'data'    => $user
             ], 200);
-
-        } catch (\Illuminate\Database\Eloquent\ModelNotFoundException $e) {
-
+        } catch (\Exception $e) {
             return response()->json([
                 'success' => false,
-                'message' => 'Data user tidak ditemukan',
+                'message' => 'User tidak ditemukan',
+                'error'   => $e->getMessage()
             ], 404);
         }
     }
@@ -84,39 +77,30 @@ class UserController extends Controller
     /**
      * Update the specified resource in storage.
      */
-    public function update(Request $request, string $id)
+    public function update(Request $request, $id)
     {
         try {
             $user = User::findOrFail($id);
+            $data = $request->except(['_token', '_method']);
 
-            $validatedData = $request->validate([
-                'name' => 'sometimes|required|string|max:255',
-                'email' => 'sometimes|required|string|email|max:255|unique:users,email,' . $user->id,
-                'password' => 'sometimes|required|string|confirmed',
-                'phone' => 'nullable|string',
-                'address' => 'nullable|string',
-                'role' => 'nullable|string',
-            ]);
-
-            if (isset($validatedData['password'])) {
-                $validatedData['password'] = bcrypt($validatedData['password']);
+            if ($request->filled('password')) {
+                $data['password'] = bcrypt($request->input('password'));
+            } else {
+                unset($data['password']);
             }
 
-            $user->update($validatedData);
-
-            $user->makeHidden(['password', 'remember_token']);
+            $user->update($data);
 
             return response()->json([
                 'success' => true,
-                'message' => 'Data user berhasil diupdate',
-                'data' => $user
+                'message' => 'User berhasil diperbarui',
+                'data'    => $user
             ], 200);
-
-        } catch (\Illuminate\Database\Eloquent\ModelNotFoundException $e) {
-
+        } catch (\Exception $e) {
             return response()->json([
                 'success' => false,
-                'message' => 'Data user tidak ditemukan',
+                'message' => 'User tidak ditemukan',
+                'error'   => $e->getMessage()
             ], 404);
         }
     }
@@ -128,19 +112,17 @@ class UserController extends Controller
     {
         try {
             $user = User::findOrFail($id);
-
             $user->delete();
 
             return response()->json([
                 'success' => true,
-                'message' => 'Data user berhasil dihapus',
+                'message' => 'User berhasil dihapus',
             ], 200);
-
-        } catch (\Illuminate\Database\Eloquent\ModelNotFoundException $e) {
-
+        } catch (\Exception $e) {
             return response()->json([
                 'success' => false,
-                'message' => 'Data user tidak ditemukan',
+                'message' => 'User tidak ditemukan',
+                'error'   => $e->getMessage()
             ], 404);
         }
     }

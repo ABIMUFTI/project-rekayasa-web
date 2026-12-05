@@ -18,25 +18,35 @@ class AdminAuthController extends Controller
     }
 
     // Login Web Admin
-    public function login(Request $request)
-    {
-        $credentials = $request->validate([
-            'email' => 'required|email',
-            'password' => 'required',
+public function login(Request $request)
+{
+    $credentials = $request->validate([
+        'email' => 'required|email',
+        'password' => 'required',
+    ]);
+
+    if (Auth::attempt($credentials)) {
+        $request->session()->regenerate();
+
+        /** @var \App\Models\User $user */
+        $user = Auth::user();
+        $token = $user->createToken('auth_token')->plainTextToken;
+
+        session([
+            'api_token'    => $token,
+            'token'        => $token,
+            'access_token' => $token,
         ]);
 
-        if (Auth::attempt($credentials)) {
-            $request->session()->regenerate();
-
-            return redirect()->intended(
-                route('admin.dashboard')
-            );
-        }
-
-        return back()->withErrors([
-            'email' => 'Email atau password salah.',
-        ])->onlyInput('email');
+        return redirect()->intended(
+            route('admin.dashboard')
+        );
     }
+
+    return back()->withErrors([
+        'email' => 'Email atau password salah.',
+    ])->onlyInput('email');
+}
 
     // Logout Web Admin
     public function logout(Request $request)
@@ -89,7 +99,6 @@ class AdminAuthController extends Controller
             ], 201);
 
         } catch (\Exception $e) {
-
             return response()->json([
                 'success' => false,
                 'message' => 'Failed to register user',
@@ -124,7 +133,6 @@ class AdminAuthController extends Controller
             'message' => 'Login berhasil',
             'access_token' => $token,
             'token_type' => 'Bearer',
-
             'user' => [
                 'id' => $user->id,
                 'name' => $user->name,

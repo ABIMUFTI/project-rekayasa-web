@@ -7,9 +7,9 @@
     <title>@yield('title', 'Admin Web Profile')</title>
     <link rel="stylesheet" href="{{ asset('bootstrap-5.3.8-dist/css/bootstrap.min.css') }}">
     <link rel="stylesheet" href="https://cdn.datatables.net/2.3.8/css/dataTables.min.css">
-
     <script>
         const API_TOKEN = "{{ session('api_token') }}";
+        console.log("API Token:", API_TOKEN);
     </script>
     <style>
         body {
@@ -53,7 +53,7 @@
         <!-- <div class="container"> -->
         <a class="navbar-brand" href="{{ route('admin.dashboard') }}">
             <a class="navbar-brand" href="{{ route('admin.dashboard') }}">
-                <img src="{{ asset('images/Logo.png') }}" alt="Logo" style="height: 40px; width: auto;">
+                <img src="{{ asset('images/Logo.png') }}" alt="Logo" style="height: 70px; width: auto;">
             </a>
         </a>
 
@@ -92,6 +92,7 @@
         <h5 class="text-center text-white py-3">Admin Menu</h5>
         <a href="{{ route('admin.dashboard') }}">Dashboard</a>
         <a href="{{ route('projects.index') }}">Data project</a>
+        <a href="{{ route('admin.users') }}">Data Users</a>
     </div>
 
     <div class="content p-3 d-flex flex-column">
